@@ -1,0 +1,5 @@
+Loaded 602 rows from bank_branch_performance_raw.csv
+Removed 2 duplicate rows
+Filled 1 missing values in occupancy_cost using the column median
+Filled 1 missing values in customer_satisfaction_score using the column median
+Flagged and clipped 2 occupancy cost outliers using the IQR rule
