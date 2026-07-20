@@ -1,61 +1,107 @@
 # Bank Branch Performance Dashboard
 
-This project is a beginner-friendly portfolio example that simulates branch performance analytics for a retail bank. It includes a synthetic dataset, a Python cleaning pipeline, a MySQL load script, SQL analysis queries, and a Streamlit dashboard.
+A beginner-friendly portfolio project demonstrating a small data analytics pipeline and an interactive dashboard for bank branch performance.
 
-## What is included
+This repository includes:
 
-- Synthetic branch-performance data for about 40 branches across 6 Indian cities
-- Data cleaning in Python with pandas
-- MySQL loading using SQLAlchemy and mysql-connector-python
-- SQL analysis queries for ranking, cost efficiency, growth trends, and risk detection
-- A Streamlit dashboard for interactive exploration
+- Synthetic branch performance data (raw + cleaned)
+- A data cleaning pipeline (`clean_data.py`) with intentional data-quality issues for demonstration
+- A MySQL loader (`load_to_mysql.py`) using SQLAlchemy (optional — CSV fallback available)
+- Example analysis queries (`queries.sql`)
+- An interactive Streamlit dashboard (`app.py`) with CSV fallback when MySQL is unavailable
 
-## Project structure
+Project files
 
-- clean_data.py: cleans the raw CSV and writes a cleaned CSV plus a cleaning log
-- load_to_mysql.py: creates a MySQL schema and loads the cleaned data into two tables
-- queries.sql: commented SQL queries for the analysis tasks
-- app.py: interactive dashboard built with Streamlit
-- data/: contains the synthetic raw and cleaned CSV files
+- `data/` — contains `bank_branch_performance_raw.csv`, `bank_branch_performance_cleaned.csv`, and `cleaning_log.txt`
+- `clean_data.py` — cleans raw data, logs actions, and writes the cleaned CSV
+- `load_to_mysql.py` — creates schema/tables and attempts to load cleaned data into MySQL
+- `queries.sql` — SQL examples for analysis and reporting
+- `app.py` — Streamlit dashboard (reads from MySQL if available, otherwise uses the cleaned CSV)
+- `requirements.txt` — Python dependencies
 
-## How to run the project
+Quick setup
 
-1. Create and activate a Python environment
-   ```bash
-   python -m venv .venv
-   .venv\Scripts\activate
-   ```
+1. Create and activate a virtual environment (Windows PowerShell):
 
-2. Install dependencies
-   ```bash
-   pip install -r requirements.txt
-   ```
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
 
-3. Run the cleaning script
-   ```bash
-   python clean_data.py
-   ```
+2. Install Python dependencies:
 
-4. Start MySQL locally and create a database or update the connection details in load_to_mysql.py.
+```powershell
+pip install -r requirements.txt
+```
 
-5. Load the cleaned data into MySQL
-   ```bash
-   python load_to_mysql.py
-   ```
+3. Run the cleaner to generate the cleaned CSV:
 
-6. Start the dashboard
-   ```bash
-   streamlit run app.py
-   ```
+```powershell
+python clean_data.py
+```
 
-## Metrics explained
+4. (Optional) Load into MySQL. Edit `load_to_mysql.py` or set environment variables for your DB credentials, then run:
 
-- Total deposits: the sum of deposits across the selected filter
-- Total transactions: the count of transactions across the selected filter
-- Avg occupancy cost: average rent, utilities, and maintenance cost per branch-month
-- At-risk branches: branches with negative deposit growth for two or more consecutive months
-- Occupancy cost %: occupancy cost divided by transaction volume, used as a cost-efficiency indicator
+```powershell
+python load_to_mysql.py
+```
 
-## Notes
+If you do not have MySQL available, the Streamlit app will automatically use `data/bank_branch_performance_cleaned.csv`.
 
-The dataset intentionally contains a few quality issues such as missing values, duplicate rows, and outlier occupancy costs so the cleaning workflow is easy to explain in interviews.
+Run the dashboard
+
+```powershell
+streamlit run app.py
+```
+
+Open http://localhost:8501 in your browser.
+
+Helpful commands
+
+- Re-run cleaning and confirm output:
+
+```powershell
+python clean_data.py
+ls data\*.csv
+```
+
+- Create a local MySQL using Docker (recommended for testing):
+
+```powershell
+docker run --name bank-mysql -e MYSQL_ROOT_PASSWORD=Passw0rd -e MYSQL_DATABASE=bank_branch_analytics -p 3306:3306 -d mysql:8.0
+```
+
+Troubleshooting
+
+- MySQL access denied: ensure your credentials are correct, or run a local MySQL container with the command above. If using a cloud DB, allow local connections and update `load_to_mysql.py`.
+- Streamlit layout overlaps: the app tries to use responsive CSS, but behavior can vary by browser/viewport. If elements overlap for you, capture a screenshot or tell me your browser width/height and I will adjust `app.py` to stack cards on narrow screens.
+- Missing packages: run `pip install -r requirements.txt` and ensure you're using the activated `.venv`.
+
+Repository and contribution
+
+If you want this repository pushed to GitHub, provide the remote HTTPS URL (for example `https://github.com/<username>/<repo>.git`) and I can add the remote and push the `main` branch from this environment. Alternatively, run the following locally:
+
+```bash
+git init
+git add .
+git commit -m "Initial commit: Bank Branch Performance Dashboard"
+git branch -M main
+git remote add origin https://github.com/<username>/<repo>.git
+git push -u origin main
+```
+
+Notes on the data and learning goals
+
+- The raw CSV intentionally contains duplicates, missing values, and outliers so you can step through common cleaning techniques (deduplication, median imputation, IQR-based outlier clipping and flagging).
+- The loader demonstrates basic SQLAlchemy usage and a simple relational schema split between `branches` and `monthly_performance`.
+
+Contact / next steps
+
+If you'd like, I can:
+
+- Improve the README further with screenshots and example outputs
+- Adjust `app.py` responsive layout based on your screenshot
+- Push this repo to GitHub (provide remote or allow `gh`)
+
+Enjoy exploring the dashboard! Report any UI issues and I will patch them quickly.
+
